@@ -10,15 +10,20 @@ import java.util.function.Supplier;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 @Service
 public class ReportService {
 
     private final ObservationRegistry registry;
 
-    ReportService(ObservationRegistry registry) {
+    private final RestClient reportClient;
+
+    ReportService(ObservationRegistry registry, RestClient reportClient) {
         this.registry = registry;
+        this.reportClient = reportClient;
     }
 
     public String reportA() {
@@ -54,10 +59,11 @@ public class ReportService {
     public Map<String, Object> reportOther() {
         Observation observation = Observation.createNotStarted("report.other", this.registry)
                 .lowCardinalityKeyValue("report", "Other");
-        return observation.observe(() -> {
-            sleep(200);
-            return Map.of("other", "context");
-        });
+        return observation.observe(() -> this.reportClient.get()
+                .uri("/api/reportOther")
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {
+                }));
     }
 
     public Map<String, Object> allReports() {

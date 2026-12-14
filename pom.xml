@@ -11,5 +11,6 @@
 
     <modules>
         <module>service-a</module>
+        <module>service-b</module>
     </modules>
 </project>
