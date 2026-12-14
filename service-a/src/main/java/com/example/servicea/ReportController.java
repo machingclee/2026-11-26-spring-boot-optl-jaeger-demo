@@ -41,6 +41,11 @@ class ReportController {
         return this.reportService.allReports();
     }
 
+    @GetMapping("/allReportsParallel")
+    Map<String, Object> allReportsParallel() {
+        return this.reportService.allReportsParallel();
+    }
+
     @GetMapping("/thread")
     Map<String, Object> threadInfo() {
         Thread current = Thread.currentThread();
